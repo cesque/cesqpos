@@ -69,7 +69,7 @@ export class EscPosUSB implements EscPosPrinter {
         cb(claimError ?? new Error(`couldn't find endpoint from device`))
     }
 
-    write(data: Buffer, callback?: Callback) {
+    write(data: Uint8Array, callback?: Callback) {
         const cb = callback ?? this.logError
 
         if (!this.endpoint) {
@@ -77,7 +77,7 @@ export class EscPosUSB implements EscPosPrinter {
             return
         }
 
-        this.endpoint.transfer(data, cb)
+        this.endpoint.transfer(Buffer.from(data.buffer, data.byteOffset, data.byteLength), cb)
     }
 
     close(callback?: Callback) {

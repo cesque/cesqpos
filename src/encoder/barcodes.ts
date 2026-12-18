@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict'
-
+import { assert } from './assert.js'
 import { text } from './text.js'
 
 const GS = 0x1d

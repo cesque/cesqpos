@@ -16,7 +16,7 @@
         "url": "git+https://github.com/cesque/cesqpos.git"
     },
     "engines": {
-        "node": ">=20"
+        "node": "^20.19.0 || >=22.12.0"
     },
     "files": [
         "dist",
@@ -44,6 +44,19 @@
         },
         "./package.json": "./package.json"
     },
+    "typesVersions": {
+        "*": {
+            "image": [
+                "./dist/encoder/image.d.ts"
+            ],
+            "usb": [
+                "./dist/printers/usb.d.ts"
+            ],
+            "network": [
+                "./dist/printers/network.d.ts"
+            ]
+        }
+    },
     "scripts": {
         "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc",
         "watch": "tsc -w",
@@ -61,6 +74,7 @@
         }
     },
     "devDependencies": {
+        "@biomejs/biome": "2.6.11",
         "@types/node": "^22.15.15",
         "@types/pngjs": "^6.0.5",
         "typescript": "^7.1.2",

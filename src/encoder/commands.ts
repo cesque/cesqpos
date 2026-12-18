@@ -18,7 +18,7 @@ Line spacing (default)
 4.23 mm {1/6"}
 */
 
-import assert from 'node:assert/strict'
+import { assert } from './assert.js'
 
 const LF = 0x0a
 const ESC = 0x1b

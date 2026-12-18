@@ -1,11 +1,11 @@
-import net from 'node:net'
+import { connect, type Socket } from 'node:net'
 
 import type { Callback, EscPosPrinter } from './printer.js'
 
 export class EscPosNetwork implements EscPosPrinter {
     host: string
     port: number
-    socket?: net.Socket = undefined
+    socket?: Socket = undefined
 
     constructor(host?: string, port?: number) {
         this.host = host ?? '127.0.0.1'
@@ -20,7 +20,7 @@ export class EscPosNetwork implements EscPosPrinter {
             return
         }
 
-        const socket = net.connect(this.port, this.host)
+        const socket = connect(this.port, this.host)
         this.socket = socket
 
         const onConnectError = (e: Error) => cb(e)
@@ -40,7 +40,7 @@ export class EscPosNetwork implements EscPosPrinter {
         })
     }
 
-    write(data: Buffer, callback?: Callback) {
+    write(data: Uint8Array, callback?: Callback) {
         const cb = callback ?? this.logError
 
         if (!this.socket) {
