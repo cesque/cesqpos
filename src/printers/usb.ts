@@ -7,7 +7,7 @@ export class EscPosUSB implements EscPosPrinter {
     endpoint?: OutEndpoint = undefined
 
     private onDetach = (device: Device) => {
-        if (device == this.device) {
+        if (device === this.device) {
             this.device = undefined
             this.endpoint = undefined
         }

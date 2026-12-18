@@ -821,7 +821,6 @@ export function cut(feedVertical: number = 0) {
         return [GS, 0x56, 65, feedVertical]
     }
 
-    console.log('check if this is doing a full cut or partial')
     return [GS, 0x56, 1]
 }
 

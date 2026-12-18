@@ -36,7 +36,7 @@ export class EscPosNetwork implements EscPosPrinter {
         socket.on('error', () => {})
 
         socket.once('close', () => {
-            if (this.socket == socket) this.socket = undefined
+            if (this.socket === socket) this.socket = undefined
         })
     }
 
