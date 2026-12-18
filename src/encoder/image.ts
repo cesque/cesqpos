@@ -1,9 +1,13 @@
-import parsePng from 'parse-png'
-import fs from 'fs/promises'
+import fs from 'node:fs/promises'
+import { PNG } from 'pngjs'
 
-import type { PNGWithMetadata } from 'pngjs'
+export interface RgbaImage {
+    width: number
+    height: number
+    data: Uint8Array
+}
 
-export function convertImageToRasterBitImage(png: PNGWithMetadata) {
+export function convertImageToRasterBitImage(png: RgbaImage) {
     const data = []
 
     for (let y = 0; y < png.height; y++) {
@@ -29,7 +33,7 @@ export function convertImageToRasterBitImage(png: PNGWithMetadata) {
 
 export async function convertImageFromFileToRasterBitImage(path: string) {
     const file = await fs.readFile(path)
-    const png: PNGWithMetadata = await parsePng(file)
+    const png = PNG.sync.read(file)
 
     /* {
         width: 200,

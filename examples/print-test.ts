@@ -1,4 +1,5 @@
-import EscPosUSB from './EscPosUSB.js'
+import { EscPosUSB } from 'cesqpos/usb'
+import { EscPosNetwork } from 'cesqpos/network'
 
 import {
     cut,
@@ -6,16 +7,11 @@ import {
     bold,
     selectCharacterSize,
     printAndFeedLines,
-} from './EscPosEncoder.js';
-
-import { text } from './utils/text.js'
-
-const vendor = 0x04b8
-const product = 0x0202
+    text,
+    type EscPosPrinter,
+} from 'cesqpos'
 
 const LF = 0x0a
-const ESC = 0x1b
-const GS = 0x1d
 
 const init = [
     0x1b, 0x40, // init
@@ -35,7 +31,11 @@ const buffer = Buffer.from([
     cut(),
 ].flat())
 
-const printer = new EscPosUSB()
+const printer: EscPosPrinter = process.argv.includes('--usb')
+    ? new EscPosUSB()
+    : new EscPosNetwork()
 
 printer.open()
-printer.write(buffer)
+printer.write(buffer, () => {
+    printer.close()
+})

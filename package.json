@@ -1,22 +1,69 @@
 {
     "name": "cesqpos",
-    "version": "1.0.1",
-    "main": "index.js",
+    "version": "2.0.0",
+    "description": "ESC/POS command encoder and USB transport for Epson thermal receipt printers",
     "license": "MIT",
     "type": "module",
-    "dependencies": {
-        "@types/node": "^22.15.15",
-        "parse-png": "^2.1.0",
-        "pngjs": "^7.0.0",
-        "typescript": "^5.8.3",
-        "usb": "^2.15.0"
+    "keywords": [
+        "escpos",
+        "esc-pos",
+        "thermal-printer",
+        "receipt-printer",
+        "epson"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/cesque/cesqpos.git"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "files": [
+        "dist",
+        "src"
+    ],
+    "sideEffects": false,
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./image": {
+            "types": "./dist/encoder/image.d.ts",
+            "default": "./dist/encoder/image.js"
+        },
+        "./usb": {
+            "types": "./dist/printers/usb.d.ts",
+            "default": "./dist/printers/usb.js"
+        },
+        "./network": {
+            "types": "./dist/printers/network.d.ts",
+            "default": "./dist/printers/network.js"
+        },
+        "./package.json": "./package.json"
     },
     "scripts": {
-        "prepack": "tsc",
+        "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc",
         "watch": "tsc -w",
-        "build": "tsc"
+        "prepack": "npm run build"
+    },
+    "dependencies": {
+        "pngjs": "^7.0.0"
+    },
+    "peerDependencies": {
+        "usb": "^2.15.0"
+    },
+    "peerDependenciesMeta": {
+        "usb": {
+            "optional": true
+        }
     },
     "devDependencies": {
-        "@types/pngjs": "^6.0.5"
+        "@types/node": "^22.15.15",
+        "@types/pngjs": "^6.0.5",
+        "typescript": "^7.1.2",
+        "usb": "^2.15.0"
     }
 }

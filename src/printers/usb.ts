@@ -1,10 +1,17 @@
-import { usb, findByIds, Device, Endpoint } from 'usb'
+import { usb, findByIds, OutEndpoint, type Device } from 'usb'
 
-type Callback = (e?: any) => void
+import type { Callback, EscPosPrinter } from './printer.js'
 
-export default class EscPosUSB {
+export class EscPosUSB implements EscPosPrinter {
     device?: Device = undefined
-    endpoint?: Endpoint = undefined
+    endpoint?: OutEndpoint = undefined
+
+    private onDetach = (device: Device) => {
+        if (device == this.device) {
+            this.device = undefined
+            this.endpoint = undefined
+        }
+    }
 
     constructor(vid?: number, pid?: number) {
         const tm88iv = {
@@ -17,11 +24,7 @@ export default class EscPosUSB {
             pid ?? tm88iv.product,
         )
 
-        usb.on('detach', device => {
-            if (device == this.device) {
-                this.device = undefined
-            }
-        })
+        usb.on('detach', this.onDetach)
     }
 
     open(callback?: Callback) {
@@ -32,34 +35,40 @@ export default class EscPosUSB {
             return
         }
 
-        this.device.open()
+        try {
+            this.device.open()
+        } catch (e) {
+            cb(e)
+            return
+        }
 
         if (!this.device.interfaces) {
             cb(new Error(`selected device has no interfaces to open`))
             return
         }
 
+        let claimError: unknown
+
         for (const iface of this.device.interfaces) {
             try {
                 iface.claim()
-
-                const endpoint = iface.endpoints.find(x => x.direction == 'out')
-
-                if (endpoint) {
-                    this.endpoint = endpoint
-                    cb()
-                    break
-                }
             } catch (e) {
-                cb(e)
+                claimError = e
+                continue
+            }
+
+            const endpoint = iface.endpoints.find(x => x instanceof OutEndpoint)
+
+            if (endpoint) {
+                this.endpoint = endpoint
+                cb()
+                return
             }
         }
 
-        if (!this.endpoint) {
-            cb(new Error(`couldn't find endpoint from device`))
-        }
+        cb(claimError ?? new Error(`couldn't find endpoint from device`))
     }
-    
+
     write(data: Buffer, callback?: Callback) {
         const cb = callback ?? this.logError
 
@@ -68,12 +77,14 @@ export default class EscPosUSB {
             return
         }
 
-        // @ts-ignore idk why transfer isn't set on Endpoint but it DOES exist and it works
         this.endpoint.transfer(data, cb)
     }
 
     close(callback?: Callback) {
         const cb = callback ?? this.logError
+
+        usb.off('detach', this.onDetach)
+        this.endpoint = undefined
 
         if (!this.device) {
             cb()
@@ -82,12 +93,12 @@ export default class EscPosUSB {
 
         try {
             this.device.close()
-            usb.removeAllListeners('detach')
-
-            cb()
         } catch (e) {
             cb(e)
+            return
         }
+
+        cb()
     }
 
     logError(e: any) {

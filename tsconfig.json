@@ -3,22 +3,26 @@
         "skipLibCheck": true,
         "target": "ES2022",
         "esModuleInterop": true,
-        "allowJs": true,
         "resolveJsonModule": true,
         "moduleDetection": "force",
         "isolatedModules": true,
         "strict": true,
         "noUncheckedIndexedAccess": true,
         "module": "NodeNext",
+        "rootDir": "src",
         "outDir": "dist",
         "sourceMap": true,
         "verbatimModuleSyntax": true,
         "declaration": true,
+        "declarationMap": true,
         "lib": [
             "ES2022"
         ],
+        "types": [
+            "node"
+        ],
     },
-    "exclude": [
-        "./dist/**/*",
+    "include": [
+        "src"
     ]
 }
