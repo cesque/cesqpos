@@ -939,6 +939,8 @@ export function printRasterBitImage(data: number[][], verticalScale: 1 | 2 = 1, 
     assert(data[0]!.length >= 1)
     assert(data[0]!.length < 65536)
 
+    const maxHeightDots = 800
+
     assert(data.every(line => data[0] && line.length == data[0].length))
 
     if (!data[0]) throw new Error('malformed data in printRasterBitImage')
@@ -947,21 +949,24 @@ export function printRasterBitImage(data: number[][], verticalScale: 1 | 2 = 1, 
     const heightInDots = data.length
 
     const m = ((verticalScale - 1) * 2) + (horizontalScale - 1)
+    const result: number[] = []
 
-    const a = []
+    // Split into chunks that fit within the printer's max height
+    for (let rowStart = 0; rowStart < data.length; rowStart += maxHeightDots) {
+        const chunk = data.slice(rowStart, rowStart + maxHeightDots)
+        const heightInDots = chunk.length
+        result.push(GS, 0x76, 0x30, m, ...byteSplit(widthInBytes), ...byteSplit(heightInDots))
 
-    for (const row of data) {
-        for (let i = 0; i < row.length; i += 8) {
-            const binary = row.slice(i, i + 8)
-                .map(x => x ? 1 : 0)
-                .join('')
-                .padEnd(8, '0')
-
-            const n = parseInt(binary, 2)
-
-            a.push(n)
+        for (const row of chunk) {
+            for (let i = 0; i < row.length; i += 8) {
+                const binary = row.slice(i, i + 8)
+                    .map(x => x ? 1 : 0)
+                    .join('')
+                    .padEnd(8, '0')
+                result.push(parseInt(binary, 2))
+            }
         }
     }
 
-    return [GS, 0x76, 0x30, m, ...byteSplit(widthInBytes), ...byteSplit(heightInDots), ...a]
+    return result
 }
