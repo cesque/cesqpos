@@ -1,7 +1,7 @@
 {
     "name": "cesqpos",
     "version": "2.0.0",
-    "description": "ESC/POS command encoder and USB transport for Epson thermal receipt printers",
+    "description": "ESC/POS command encoder with USB, network and HTTP transports for Epson thermal receipt printers",
     "license": "MIT",
     "type": "module",
     "keywords": [
@@ -42,6 +42,10 @@
             "types": "./dist/printers/network.d.ts",
             "default": "./dist/printers/network.js"
         },
+        "./http": {
+            "types": "./dist/printers/http.d.ts",
+            "default": "./dist/printers/http.js"
+        },
         "./package.json": "./package.json"
     },
     "typesVersions": {
@@ -54,6 +58,9 @@
             ],
             "network": [
                 "./dist/printers/network.d.ts"
+            ],
+            "http": [
+                "./dist/printers/http.d.ts"
             ]
         }
     },
