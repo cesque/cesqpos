@@ -1,5 +1,6 @@
 import { EscPosUSB } from 'cesqpos/usb'
 import { EscPosNetwork } from 'cesqpos/network'
+import { EscPosHttp } from 'cesqpos/http'
 
 import {
     cut,
@@ -31,9 +32,13 @@ const buffer = Buffer.from([
     cut(),
 ].flat())
 
-const printer: EscPosPrinter = process.argv.includes('--usb')
-    ? new EscPosUSB()
-    : new EscPosNetwork()
+function choosePrinter(): EscPosPrinter {
+    if (process.argv.includes('--usb')) return new EscPosUSB()
+    if (process.argv.includes('--http')) return new EscPosHttp()
+    return new EscPosNetwork()
+}
+
+const printer = choosePrinter()
 
 printer.open()
 printer.write(buffer, () => {
